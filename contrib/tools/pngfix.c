@@ -42,36 +42,15 @@
    (defined(PNG_READ_DEINTERLACE_SUPPORTED) ||\
     defined(PNG_READ_INTERLACING_SUPPORTED))
 
-/* zlib.h defines the structure z_stream, an instance of which is included
+/* zlib-ng.h defines the structure zng_stream, an instance of which is included
  * in this structure and is required for decompressing the LZ compressed
  * data in PNG files.
  */
-#ifndef ZLIB_CONST
-   /* We must ensure that zlib uses 'const' in declarations. */
-#  define ZLIB_CONST
-#endif
-#include <zlib.h>
-#ifdef const
-   /* zlib.h sometimes #defines const to nothing, undo this. */
-#  undef const
-#endif
-
-/* zlib.h has mediocre z_const use before 1.2.6, this stuff is for compatibility
- * with older builds.
- */
-#if ZLIB_VERNUM < 0x1260
-#  define PNGZ_MSG_CAST(s) constcast(char*,s)
-#  define PNGZ_INPUT_CAST(b) constcast(png_bytep,b)
-#else
-#  define PNGZ_MSG_CAST(s) (s)
-#  define PNGZ_INPUT_CAST(b) (b)
-#endif
+#include <zlib-ng.h>
 
 #ifndef PNG_MAXIMUM_INFLATE_WINDOW
 #  error pngfix requires libpng with PNG_MAXIMUM_INFLATE_WINDOW supported
 #endif
-
-#if ZLIB_VERNUM >= 0x1240
 
 /* Copied from pngpriv.h */
 #ifdef __cplusplus
@@ -2018,7 +1997,7 @@ struct zlib
    int            cksum;                 /* Set on a checksum error */
 
    /* PROTECTED ZLIB INFORMATION: USED BY THE ZLIB ROUTINES */
-   z_stream       z;
+   zng_stream     z;
    png_uint_32    extra_bytes;   /* Count of extra compressed bytes */
    int            state;
    int            rc;            /* Last return code */
@@ -2146,7 +2125,7 @@ zlib_end(struct zlib *zlib)
 
    if (zlib->state >= 0)
    {
-      zlib->rc = inflateEnd(&zlib->z);
+      zlib->rc = zng_inflateEnd(&zlib->z);
 
       if (zlib->rc != Z_OK)
          zlib_message(zlib, 1/*unexpected*/);
@@ -2171,7 +2150,7 @@ zlib_reset(struct zlib *zlib, int window_bits)
    zlib->uncompressed_digits = 0;
 
    zlib->state = 0; /* initialized, once */
-   zlib->rc = inflateReset2(&zlib->z, 0);
+   zlib->rc = zng_inflateReset2(&zlib->z, 0);
    if (zlib->rc != Z_OK)
    {
       zlib_message(zlib, 1/*unexpected*/);
@@ -2217,7 +2196,7 @@ zlib_init(struct zlib *zlib, struct IDAT *idat, struct chunk *chunk,
    /* '0' means use the header; inflateInit2 should always succeed because it
     * does nothing apart from allocating the internal zstate.
     */
-   zlib->rc = inflateInit2(&zlib->z, 0);
+   zlib->rc = zng_inflateInit2(&zlib->z, 0);
    if (zlib->rc != Z_OK)
    {
       zlib_message(zlib, 1/*unexpected*/);
@@ -2362,7 +2341,7 @@ zlib_advance(struct zlib *zlib, png_uint_32 nbytes)
          zlib->z.avail_out = 1,
          ++out_bytes)
       {
-         zlib->rc = inflate(&zlib->z, flush);
+         zlib->rc = zng_inflate(&zlib->z, flush);
          out_bytes -= zlib->z.avail_out;
 
          switch (zlib->rc)
@@ -2660,7 +2639,7 @@ zlib_check(struct file *file, png_uint_32 offset)
 
          case ZLIB_OK:
             /* Truncated stream; unrecoverable, gets converted to ZLIB_FATAL */
-            zlib.z.msg = PNGZ_MSG_CAST("[truncated]");
+            zlib.z.msg = "[truncated]";
             zlib_message(&zlib, 0/*expected*/);
             /* FALLTHROUGH */
 
@@ -2699,8 +2678,7 @@ zlib_check(struct file *file, png_uint_32 offset)
 
                      /* Output the error that wasn't output before: */
                      if (zlib.z.msg == NULL)
-                        zlib.z.msg = PNGZ_MSG_CAST(
-                           "invalid distance too far back");
+                        zlib.z.msg = "invalid distance too far back";
                      zlib_message(&zlib, 0/*stream error*/);
                      zlib_end(&zlib);
                      return 0;
@@ -4015,17 +3993,6 @@ main(int argc, const char **argv)
 
    return global_end(&global);
 }
-
-#else /* ZLIB_VERNUM < 0x1240 */
-int
-main(void)
-{
-   fprintf(stderr,
-      "pngfix needs libpng with a zlib >=1.2.4 (not 0x%x)\n",
-      ZLIB_VERNUM);
-   return 77;
-}
-#endif /* ZLIB_VERNUM */
 
 #else /* No read support */
 
