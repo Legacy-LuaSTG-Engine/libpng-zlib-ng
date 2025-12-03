@@ -39,7 +39,7 @@
 #ifdef PNG_ZLIB_HEADER
 #  include PNG_ZLIB_HEADER /* defined by pnglibconf.h from 1.7 */
 #else
-#  include <zlib.h>
+#  include <zlib-ng.h>
 #endif
 
 #include "png.h"
@@ -1757,8 +1757,8 @@ test_one_file(const char *inname, const char *outname)
                fprintf(STDERR,
                    "\n   filtering heuristic (libpng default), compression");
                fprintf(STDERR,
-                   " level (zlib default),\n   and zlib version (%s)?\n\n",
-                   ZLIB_VERSION);
+                   " level (zlib default),\n   and zlib-ng version (%s)?\n\n",
+                   ZLIBNG_VERSION);
                wrote_question = 1;
             }
 
@@ -1789,8 +1789,8 @@ test_one_file(const char *inname, const char *outname)
                fprintf(STDERR,
                    "\n   filtering heuristic (libpng default), compression");
                fprintf(STDERR,
-                   " level (zlib default),\n   and zlib version (%s)?\n\n",
-                 ZLIB_VERSION);
+                   " level (zlib default),\n   and zlib-ng version (%s)?\n\n",
+                 ZLIBNG_VERSION);
                wrote_question = 1;
             }
 
@@ -1836,7 +1836,7 @@ main(int argc, char *argv[])
    png_structp dummy_ptr;
 
    fprintf(STDERR, "\n Testing libpng version %s\n", PNG_LIBPNG_VER_STRING);
-   fprintf(STDERR, "   with zlib   version %s\n", ZLIB_VERSION);
+   fprintf(STDERR, "   with zlib-ng version %s\n", ZLIBNG_VERSION);
    fprintf(STDERR, "%s", png_get_copyright(NULL));
    /* Show the version of libpng used in building the library */
    fprintf(STDERR, " library (%lu):%s",

@@ -137,9 +137,9 @@ if(PNG_BUILD_ZLIB)
   endif()
 endif()
 
-# Find the zlib library.
-find_package(ZLIB REQUIRED)
-set(PNG_LINK_LIBRARIES ZLIB::ZLIB)
+# Find the zlib-ng library.
+find_package(zlib-ng REQUIRED CONFIG)
+set(PNG_LINK_LIBRARIES)
 
 # Find the math library (unless we already know it's not available or
 # not needed).
@@ -698,7 +698,7 @@ if(PNG_SHARED)
                              SYSTEM
                              INTERFACE "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>")
   target_link_libraries(png_shared
-                        PUBLIC ${PNG_LINK_LIBRARIES})
+                        PUBLIC zlib-ng::zlib ${PNG_LINK_LIBRARIES})
 endif()
 
 if(PNG_STATIC)
@@ -716,7 +716,7 @@ if(PNG_STATIC)
                              SYSTEM
                              INTERFACE "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>")
   target_link_libraries(png_static
-                        PUBLIC ${PNG_LINK_LIBRARIES})
+                        PUBLIC zlib-ng::zlibstatic ${PNG_LINK_LIBRARIES})
 endif()
 
 if(PNG_FRAMEWORK AND NOT APPLE)
@@ -749,7 +749,7 @@ if(PNG_FRAMEWORK)
                              SYSTEM
                              INTERFACE "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>")
   target_link_libraries(png_framework
-                        PUBLIC ${PNG_LINK_LIBRARIES})
+                        PUBLIC zlib-ng::zlib ${PNG_LINK_LIBRARIES})
 endif()
 
 if(NOT PNG_LIBRARY_TARGETS)
@@ -1004,10 +1004,12 @@ if(PNG_SHARED AND PNG_TOOLS)
   target_link_libraries(pngfix
                         PRIVATE png_shared)
   set(PNG_BIN_TARGETS pngfix)
+endif()
 
+if(PNG_TOOLS)
   add_executable(png-fix-itxt ${png_fix_itxt_sources})
   target_link_libraries(png-fix-itxt
-                        PRIVATE ${PNG_LINK_LIBRARIES})
+                        PRIVATE zlib-ng::zlibstatic ${PNG_LINK_LIBRARIES})
   list(APPEND PNG_BIN_TARGETS png-fix-itxt)
 endif()
 

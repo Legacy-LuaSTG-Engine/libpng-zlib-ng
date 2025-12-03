@@ -794,7 +794,7 @@ png_read_destroy(png_structrp png_ptr)
    png_ptr->trans_alpha = NULL;
 #endif
 
-   inflateEnd(&png_ptr->zstream);
+   zng_inflateEnd(&png_ptr->zstream);
 
 #ifdef PNG_PROGRESSIVE_READ_SUPPORTED
    png_free(png_ptr, png_ptr->save_buffer);
