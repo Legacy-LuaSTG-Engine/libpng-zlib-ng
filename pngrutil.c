@@ -487,7 +487,7 @@ png_inflate_claim(png_structrp png_ptr, png_uint_32 owner)
 #ifdef PNG_DISABLE_ADLER32_CHECK_SUPPORTED
       if (((png_ptr->options >> PNG_IGNORE_ADLER32) & 3) == PNG_OPTION_ON)
          /* Turn off validation of the ADLER32 checksum in IDAT chunks */
-         ret = inflateValidate(&png_ptr->zstream, 0);
+         ret = zng_inflateValidate(&png_ptr->zstream, 0);
 #endif
 
       if (ret == Z_OK)
